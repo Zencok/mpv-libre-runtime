@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: 24
       - run: npm run check
+      - run: npm run test:unix
       - name: Select immutable release tag
         id: tag
         shell: bash

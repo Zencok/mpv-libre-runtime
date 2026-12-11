@@ -29,7 +29,7 @@ LIBPLACEBO_SOURCE="${SOURCE_ROOT}/libplacebo"
 MPV_BUILD="${WORK_ROOT}/mpv-build"
 LIBPLACEBO_BUILD="${WORK_ROOT}/libplacebo-build"
 # Bump when meson options / link strategy change so cached trees reconfigure cleanly.
-BUILD_PROFILE=unix-runtime-v5
+BUILD_PROFILE=unix-runtime-v6
 
 is_linux=0
 is_darwin=0
@@ -390,8 +390,12 @@ checkout_source mpv "${MPV_REPOSITORY}" "${MPV_COMMIT}"
 # C++ runtime: libstdc++ on Linux, libc++ on Apple platforms.
 if [ "${is_darwin}" -eq 1 ]; then
     CXX_LIB="-lc++"
+    # Autodetection is disabled below, including native TLS backends.
+    # Secure Transport uses system frameworks and needs no bundled TLS library.
+    TLS_OPTIONS=(--enable-securetransport)
 else
     CXX_LIB="-lstdc++"
+    TLS_OPTIONS=(--enable-gnutls)
 fi
 
 log "Configuring LibreMPEG"
@@ -404,6 +408,7 @@ pushd "${LIBREMPEG_SOURCE}" >/dev/null
     --enable-static \
     --disable-shared \
     --disable-autodetect \
+    "${TLS_OPTIONS[@]}" \
     --disable-debug \
     --disable-doc \
     --disable-ffplay \

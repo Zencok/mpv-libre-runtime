@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 24
       - run: npm run check
+      - run: npm run test:unix
 
   build-windows-x64:
     needs: contract
